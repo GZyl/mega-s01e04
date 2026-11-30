@@ -30,6 +30,7 @@ export function isNight(night: string): boolean {
 
 export function parseNight(night: string, text: string): Night {
   const rows = new Map<string, DigestRow>();
+  const lines: Record<RunStatus, number> = { ok: 0, retry: 0, fail: 0 };
   let badLines = 0;
   for (const raw of text.split('\n')) {
     if (raw.trim() === '') continue;
@@ -38,6 +39,7 @@ export function parseNight(night: string, text: string): Night {
       badLines++;
       continue;
     }
+    lines[l.status]++;
     const r = rows.get(l.job);
     if (!r) {
       rows.set(l.job, {
@@ -59,7 +61,7 @@ export function parseNight(night: string, text: string): Night {
     r.lastError = l.error;
     r.last = l.at;
   }
-  return { night, rows: [...rows.values()].sort((a, b) => a.job.localeCompare(b.job)), badLines };
+  return { night, rows: [...rows.values()].sort((a, b) => a.job.localeCompare(b.job)), lines, badLines };
 }
 
 export const readNight: ReadNight = (runsDir, night) => {
@@ -70,7 +72,5 @@ export const readNight: ReadNight = (runsDir, night) => {
 };
 
 export function counts(n: Night): Record<RunStatus, number> {
-  const c: Record<RunStatus, number> = { ok: 0, retry: 0, fail: 0 };
-  for (const r of n.rows) c[r.lastStatus]++;
-  return c;
+  return n.lines;
 }

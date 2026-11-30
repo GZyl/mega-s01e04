@@ -17,6 +17,8 @@ export type DigestRow = {
 export type Night = {
   night: string;
   rows: DigestRow[];
+  // Lines per status, across every job.
+  lines: Record<RunStatus, number>;
   // Lines that didn't parse: counted, never thrown.
   badLines: number;
 };
